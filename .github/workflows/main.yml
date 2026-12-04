@@ -31,8 +31,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Gradle cache
+      - name: Setup Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Decode debug keystore
         run: |
@@ -44,14 +49,11 @@ jobs:
               -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
+        run: gradle :app:testDebugUnitTest --no-daemon
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
@@ -74,8 +76,13 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Setup Gradle cache
+      - name: Setup Gradle 9.3.1
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.3.1"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Decode release keystore from GitHub Secrets
         env:
@@ -87,15 +94,12 @@ jobs:
           fi
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-
       - name: Build Signed Release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --no-daemon
+        run: gradle :app:assembleRelease --no-daemon
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v4
