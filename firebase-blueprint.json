@@ -1,0 +1,424 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Public-safe creator profile without PII (email is never stored here).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "bio": { "type": "string" },
+        "avatarKey": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "postsCount": { "type": "integer" },
+        "followersCount": { "type": "integer" },
+        "followingCount": { "type": "integer" },
+        "privateAccount": { "type": "boolean" },
+        "profileTheme": { "type": "string" },
+        "profileFrame": { "type": "string" },
+        "voiceStatusText": { "type": "string" },
+        "voiceStatusDurationSec": { "type": "integer" },
+        "voiceStatusExpiresAtMs": { "type": "integer" },
+        "birthdayMonthDay": { "type": "string" },
+        "onlineVisible": { "type": "boolean" },
+        "lastActiveMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "username", "bio", "avatarKey",
+        "visibility", "postsCount", "followersCount", "followingCount",
+        "privateAccount", "createdAt", "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private owner-only user profile, safety settings, membership & role metadata, and AI usage counters.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "privateAccount": { "type": "boolean" },
+        "friendRequestPolicy": { "type": "string", "enum": ["everyone", "friends_of_friends", "off"] },
+        "restrictUnknownDms": { "type": "boolean" },
+        "contentModerationEnabled": { "type": "boolean" },
+        "darkThemeEnabled": { "type": "boolean" },
+        "highScore": { "type": "integer" },
+        "showOnlineStatus": { "type": "boolean" },
+        "birthdayMonthDay": { "type": "string" },
+        "profileTheme": { "type": "string" },
+        "profileFrame": { "type": "string" },
+        "aiUsageToday": { "type": "integer" },
+        "aiUsageDate": { "type": "string" },
+        "dailyStreakCount": { "type": "integer" },
+        "lastChallengeDate": { "type": "string" },
+        "role": { "type": "string", "enum": ["member", "admin"] },
+        "membershipTier": { "type": "string", "enum": ["free", "premium"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "uid", "displayName", "email", "photoURL",
+        "privateAccount", "friendRequestPolicy", "restrictUnknownDms",
+        "contentModerationEnabled", "darkThemeEnabled", "highScore", "createdAt", "updatedAt"
+      ]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "User blocked by the owner.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string" },
+        "blockedUsername": { "type": "string" },
+        "reason": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "blockedUsername", "reason", "createdAt"]
+    },
+    "SavedVideo": {
+      "title": "SavedVideo",
+      "description": "Owner-only bookmarked video reference.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "title": { "type": "string" },
+        "creatorUsername": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["videoId", "title", "creatorUsername", "thumbnailKey", "category", "createdAt"]
+    },
+    "StoryItem": {
+      "title": "StoryItem",
+      "description": "24-hour social story with close friends audience gating.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "creatorUsername": { "type": "string" },
+        "creatorDisplayName": { "type": "string" },
+        "avatarKey": { "type": "string" },
+        "caption": { "type": "string" },
+        "mediaKey": { "type": "string" },
+        "storyType": { "type": "string", "enum": ["photo", "vibe", "voice"] },
+        "closeFriendsOnly": { "type": "boolean" },
+        "audienceUids": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["public", "close_friends"] },
+        "reactionsCount": { "type": "integer" },
+        "expiresAtMs": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "creatorUsername", "creatorDisplayName", "avatarKey", "caption",
+        "mediaKey", "storyType", "closeFriendsOnly", "audienceUids", "visibility",
+        "reactionsCount", "expiresAtMs", "createdAt", "updatedAt"
+      ]
+    },
+    "FollowRelation": {
+      "title": "FollowRelation",
+      "description": "User follow relationship and Close Friends flag.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "targetUsername": { "type": "string" },
+        "targetDisplayName": { "type": "string" },
+        "closeFriend": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "targetUid", "targetUsername", "targetDisplayName", "closeFriend", "createdAt", "updatedAt"]
+    },
+    "VideoPost": {
+      "title": "VideoPost",
+      "description": "Creator-owned video post metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "creatorUsername": { "type": "string" },
+        "creatorDisplayName": { "type": "string" },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "category": { "type": "string", "enum": ["comedy", "music", "gaming", "dance", "vibes"] },
+        "visibility": { "type": "string", "enum": ["public", "private"] },
+        "ownershipConfirmed": { "type": "boolean" },
+        "likesCount": { "type": "integer" },
+        "viewsCount": { "type": "integer" },
+        "sharesCount": { "type": "integer" },
+        "commentsCount": { "type": "integer" },
+        "thumbnailKey": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "qualityPreset": { "type": "string" },
+        "durationSec": { "type": "integer" },
+        "compressedSizeKb": { "type": "integer" },
+        "flaggedForReview": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "creatorUsername", "creatorDisplayName", "title", "caption",
+        "category", "visibility", "ownershipConfirmed", "likesCount",
+        "viewsCount", "thumbnailKey", "createdAt", "updatedAt"
+      ]
+    },
+    "VideoComment": {
+      "title": "VideoComment",
+      "description": "Comment or reaction on a video post.",
+      "type": "object",
+      "properties": {
+        "videoId": { "type": "string" },
+        "videoOwnerId": { "type": "string" },
+        "videoVisibility": { "type": "string", "enum": ["public", "private"] },
+        "userId": { "type": "string" },
+        "authorUsername": { "type": "string" },
+        "authorDisplayName": { "type": "string" },
+        "text": { "type": "string" },
+        "reactionEmoji": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "videoId", "videoOwnerId", "videoVisibility", "userId",
+        "authorUsername", "authorDisplayName", "text", "reactionEmoji", "createdAt"
+      ]
+    },
+    "SafetyReport": {
+      "title": "SafetyReport",
+      "description": "User or content safety report.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["user", "video", "message", "story"] },
+        "targetId": { "type": "string" },
+        "reason": { "type": "string" },
+        "details": { "type": "string" },
+        "status": { "type": "string", "enum": ["submitted", "reviewed", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetType", "targetId", "reason", "details", "status", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Friend request between two users.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string" },
+        "fromUsername": { "type": "string" },
+        "fromDisplayName": { "type": "string" },
+        "toUid": { "type": "string" },
+        "toUsername": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "participantUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fromUid", "fromUsername", "fromDisplayName", "toUid", "toUsername",
+        "status", "participantUids", "createdAt", "updatedAt"
+      ]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Direct or group message thread.",
+      "type": "object",
+      "properties": {
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "array" },
+        "lastMessage": { "type": "string" },
+        "unknownSender": { "type": "boolean" },
+        "groupTitle": { "type": "string" },
+        "groupChat": { "type": "boolean" },
+        "pinnedByUids": { "type": "array" },
+        "typingUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["participantUids", "participantNames", "lastMessage", "unknownSender", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a chat thread supporting text, media metadata, voice notes, replies, reactions, and read receipts.",
+      "type": "object",
+      "properties": {
+        "senderId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "text": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "messageType": { "type": "string", "enum": ["text", "image", "video", "voice", "forward"] },
+        "mediaLabel": { "type": "string" },
+        "voiceDurationSec": { "type": "integer" },
+        "replyToMessageId": { "type": "string" },
+        "replyToPreview": { "type": "string" },
+        "reactionEmoji": { "type": "string" },
+        "readByUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderId", "senderName", "text", "participantUids", "createdAt"]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Multiplayer mini-game room (Tic Tac Toe / RPS) with zero real-money or betting mechanics.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "gameType": { "type": "string", "enum": ["tic_tac_toe", "rps", "quiz", "emoji", "word"] },
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "guestUid": { "type": "string" },
+        "guestName": { "type": "string" },
+        "participantUids": { "type": "array" },
+        "board": { "type": "array" },
+        "turnUid": { "type": "string" },
+        "status": { "type": "string", "enum": ["waiting", "active", "finished"] },
+        "winnerUid": { "type": "string" },
+        "hostMove": { "type": "string" },
+        "guestMove": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode", "gameType", "hostUid", "hostName", "guestUid", "guestName",
+        "participantUids", "board", "turnUid", "status", "winnerUid", "createdAt", "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Player arcade statistics and daily challenge streak.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "displayName": { "type": "string" },
+        "avatarKey": { "type": "string" },
+        "blitzScore": { "type": "integer" },
+        "quizScore": { "type": "integer" },
+        "ticTacToeWins": { "type": "integer" },
+        "rpsWins": { "type": "integer" },
+        "emojiScore": { "type": "integer" },
+        "wordScore": { "type": "integer" },
+        "dailyStreak": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "username", "displayName", "avatarKey",
+        "blitzScore", "quizScore", "ticTacToeWins", "rpsWins",
+        "emojiScore", "wordScore", "dailyStreak", "totalPoints", "createdAt", "updatedAt"
+      ]
+    },
+    "WatchRoom": {
+      "title": "WatchRoom",
+      "description": "Synchronized Watch Together room for owner-confirmed public videos.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "title": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "videoId": { "type": "string" },
+        "videoTitle": { "type": "string" },
+        "videoCategory": { "type": "string" },
+        "thumbnailKey": { "type": "string" },
+        "playing": { "type": "boolean" },
+        "positionMs": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "participantUids": { "type": "array" },
+        "participantNames": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomCode", "title", "hostUid", "hostName", "videoId", "videoTitle",
+        "videoCategory", "thumbnailKey", "playing", "positionMs", "status",
+        "participantUids", "participantNames", "createdAt", "updatedAt"
+      ]
+    },
+    "AppFeatureConfig": {
+      "title": "AppFeatureConfig",
+      "description": "Server-admin-controlled feature toggles.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string" },
+        "enabled": { "type": "boolean" },
+        "label": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["key", "enabled", "label", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/public_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public-safe creator profiles."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Owner-only private user profile, settings, and protected role/membership state."
+    },
+    "/users/{userId}/blocked_users/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Owner-only blocked users."
+    },
+    "/users/{userId}/saved_videos/{videoId}": {
+      "schema": { "$ref": "#/entities/SavedVideo" },
+      "description": "Owner-only saved videos."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/StoryItem" },
+      "description": "24-hour social stories with Close Friends visibility."
+    },
+    "/follows/{followId}": {
+      "schema": { "$ref": "#/entities/FollowRelation" },
+      "description": "User follow and Close Friends relations."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoPost" },
+      "description": "Creator-owned video posts."
+    },
+    "/videos/{videoId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/VideoComment" },
+      "description": "Comments and reactions on videos."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/SafetyReport" },
+      "description": "Safety reports readable by reporter or server-verified admin."
+    },
+    "/friend_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Participant-scoped friend requests."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatThread" },
+      "description": "Participant-scoped direct and group chat threads."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages inside participant-scoped chat threads."
+    },
+    "/game_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Multiplayer mini-game rooms."
+    },
+    "/leaderboard/{entryId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "User arcade leaderboard scores."
+    },
+    "/watch_rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/WatchRoom" },
+      "description": "Synchronized Watch Together rooms."
+    },
+    "/admins/{userId}": {
+      "schema": { "type": "object", "properties": {}, "required": [] },
+      "description": "Server-provisioned admin registry (read-only from client)."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppFeatureConfig" },
+      "description": "Admin-controlled app feature configuration."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Masti World",
+  "description": "Your Friends. Your Videos. Your Masti. A premium mobile-first social entertainment app with trending videos, mini-games, social chat, and safety controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
