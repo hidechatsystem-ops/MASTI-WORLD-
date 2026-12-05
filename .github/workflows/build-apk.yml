@@ -46,6 +46,11 @@ jobs:
               -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      - name: Print signing SHA-1 / SHA-256 (add to Firebase)
+        run: |
+          echo "### APK signing fingerprints (Firebase Console > Project settings > Android app > Add fingerprint)" >> $GITHUB_STEP_SUMMARY
+          keytool -list -v -keystore debug.keystore -storepass android -alias androiddebugkey | grep -E "SHA1|SHA256" | tee -a $GITHUB_STEP_SUMMARY
+
       - name: Firebase config fallback (if google-services.json missing)
         run: |
           if [ ! -f app/google-services.json ]; then
