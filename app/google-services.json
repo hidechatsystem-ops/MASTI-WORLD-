@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "777957535902",
+    "project_id": "masti-a11c0",
+    "storage_bucket": "masti-a11c0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:777957535902:android:5b6fdd9fc469ad86b6cb8f",
+        "android_client_info": {
+          "package_name": "com.aistudio.mastiworld.xkqmzv"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "777957535902-6g90ansjicehvuirlfcturq7jktekv83.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC3Xt1a9zvnUG-fDKHbhojBRXYfUOmCavE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "777957535902-6g90ansjicehvuirlfcturq7jktekv83.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
