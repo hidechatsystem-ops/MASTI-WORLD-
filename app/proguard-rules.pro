@@ -16,6 +16,8 @@
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Keep Firestore data models & Firebase serialization constructors intact in release builds
+-keepclassmembers class com.example.data.model.** { *; }
+-keep class com.example.data.model.** { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod
+-keepattributes *Annotation*

@@ -2,21 +2,27 @@ package com.example
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -78,6 +84,7 @@ import com.example.ui.theme.MastiWorldTheme
 import com.example.ui.viewmodel.MastiAiViewModel
 import com.example.ui.viewmodel.MastiViewModel
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -124,25 +131,62 @@ fun MastiAppRoot() {
     val rememberMeEnabled by preferences.rememberMeEnabled.collectAsStateWithLifecycle(initialValue = true)
     val rememberedEmail by preferences.rememberedEmail.collectAsStateWithLifecycle(initialValue = "")
 
+    val firebaseReady = remember(context) {
+        runCatching {
+            if (FirebaseApp.getApps(context).isEmpty()) {
+                FirebaseApp.initializeApp(context)
+            }
+            FirebaseApp.getApps(context).isNotEmpty()
+        }.getOrDefault(false)
+    }
+
+    if (!firebaseReady) {
+        MastiWorldTheme(darkTheme = true) {
+            MastiAmbientBackground(showParticles = false) {
+                Column(
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxSize().padding(24.dp)
+                ) {
+                    Text(
+                        text = "MASTI WORLD",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = "Firebase configuration is missing or unavailable on this build. Check app/google-services.json and rebuild.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
+            }
+        }
+        return
+    }
+
     var showSplash by remember { mutableStateOf(true) }
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    var currentUser by remember { mutableStateOf(runCatching { Firebase.auth.currentUser }.getOrNull()) }
 
     DisposableEffect(Unit) {
+        val authInstance = runCatching { Firebase.auth }.getOrNull()
         val listener = FirebaseAuth.AuthStateListener { auth ->
             currentUser = auth.currentUser
         }
-        Firebase.auth.addAuthStateListener(listener)
-        onDispose { Firebase.auth.removeAuthStateListener(listener) }
+        authInstance?.addAuthStateListener(listener)
+        onDispose { authInstance?.removeAuthStateListener(listener) }
     }
 
     LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = { currentUser = Firebase.auth.currentUser },
-            onUnauthenticated = {},
-            scope = scope
-        )
+        runCatching {
+            attemptAutoSignIn(
+                context = context,
+                credentialManager = credentialManager,
+                onAuthSuccess = { currentUser = runCatching { Firebase.auth.currentUser }.getOrNull() },
+                onUnauthenticated = {},
+                scope = scope
+            )
+        }
     }
 
     if (showSplash) {
@@ -267,6 +311,13 @@ private fun MastiAuthenticatedShell(
             snackbarHostState.showSnackbar(msg)
             viewModel.clearBanner()
         }
+    }
+
+    BackHandler(enabled = subOverlay != SubOverlay.NONE) {
+        subOverlay = SubOverlay.NONE
+    }
+    BackHandler(enabled = subOverlay == SubOverlay.NONE && currentTab != MastiTab.HOME) {
+        currentTab = MastiTab.HOME
     }
 
     MastiWorldTheme(darkTheme = darkTheme) {
