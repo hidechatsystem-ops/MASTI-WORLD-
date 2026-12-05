@@ -14,6 +14,7 @@ import com.example.data.model.FollowRelation
 import com.example.data.model.FriendActivityItem
 import com.example.data.model.FriendRequest
 import com.example.data.model.GameRoom
+import com.example.data.model.InstagramReel
 import com.example.data.model.LeaderboardEntry
 import com.example.data.model.MiniGameInfo
 import com.example.data.model.PublicProfile

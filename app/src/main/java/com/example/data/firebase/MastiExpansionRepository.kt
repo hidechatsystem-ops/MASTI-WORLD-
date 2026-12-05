@@ -3,6 +3,7 @@ package com.example.data.firebase
 import com.example.data.model.AppFeatureConfig
 import com.example.data.model.FollowRelation
 import com.example.data.model.GameRoom
+import com.example.data.model.InstagramReel
 import com.example.data.model.LeaderboardEntry
 import com.example.data.model.SafetyReport
 import com.example.data.model.SavedVideo
@@ -816,6 +817,119 @@ class MastiExpansionRepository(
             throw e
         } catch (e: Exception) {
             handleFirestoreError(e, OperationType.WRITE, path)
+            Result.failure(e)
+        }
+    }
+
+    fun observePublishedInstagramReels(userId: String): Flow<List<InstagramReel>> = flow {
+        val uid = requireUserId()
+        check(uid == userId)
+        val path = "instagramReels"
+        emitAll(
+            db.collection("instagramReels")
+                .whereEqualTo("status", "published")
+                .limit(30)
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(InstagramReel::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.createdAt?.seconds ?: 0L }
+                }
+                .handleStreamErrors(OperationType.LIST, path, uid)
+        )
+    }
+
+    fun observeAllInstagramReels(userId: String): Flow<List<InstagramReel>> = flow {
+        val uid = requireUserId()
+        check(uid == userId)
+        val path = "instagramReels"
+        emitAll(
+            db.collection("instagramReels")
+                .limit(50)
+                .snapshots()
+                .map { snap ->
+                    snap.toObjects(InstagramReel::class.java, DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)
+                        .sortedByDescending { it.createdAt?.seconds ?: 0L }
+                }
+                .handleStreamErrors(OperationType.LIST, path, uid)
+        )
+    }
+
+    suspend fun adminAddInstagramReel(url: String, category: String, title: String, caption: String): Result<Unit> {
+        val path = "instagramReels"
+        return try {
+            val uid = requireUserId()
+            val cleanUrl = url.trim()
+            require(cleanUrl.contains("instagram.com")) { "Invalid Instagram Reel or Post URL." }
+            val docRef = db.collection("instagramReels").document()
+            docRef.set(
+                mapOf(
+                    "url" to cleanUrl.take(300),
+                    "status" to "published",
+                    "category" to category.trim().take(40).ifBlank { "Entertainment" },
+                    "title" to title.trim().take(120),
+                    "caption" to caption.trim().take(300),
+                    "addedBy" to uid,
+                    "likesCount" to 0L,
+                    "viewsCount" to 0L,
+                    "createdAt" to FieldValue.serverTimestamp(),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.CREATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun adminUpdateInstagramReelStatus(reelId: String, status: String): Result<Unit> {
+        val path = "instagramReels/$reelId"
+        return try {
+            requireUserId()
+            require(status in listOf("published", "unpublished"))
+            db.collection("instagramReels").document(reelId).update(
+                mapOf("status" to status, "updatedAt" to FieldValue.serverTimestamp())
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun adminDeleteInstagramReel(reelId: String): Result<Unit> {
+        val path = "instagramReels/$reelId"
+        return try {
+            requireUserId()
+            db.collection("instagramReels").document(reelId).delete().await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.DELETE, path)
+            Result.failure(e)
+        }
+    }
+
+    suspend fun likeInstagramReel(reelId: String): Result<Unit> {
+        val path = "instagramReels/$reelId"
+        return try {
+            requireUserId()
+            db.collection("instagramReels").document(reelId).update(
+                mapOf(
+                    "likesCount" to FieldValue.increment(1L),
+                    "updatedAt" to FieldValue.serverTimestamp()
+                )
+            ).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, path)
             Result.failure(e)
         }
     }

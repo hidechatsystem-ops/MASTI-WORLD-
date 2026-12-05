@@ -534,6 +534,12 @@ private fun MastiAuthenticatedShell(
                                                         onDeleteVideo = { viewModel.deleteVideo(it.id) },
                                                         onToggleCloseFriend = { uid, cf -> viewModel.toggleCloseFriend(uid, cf) }
                                                     )
+                                                    MastiTab.AI -> MastiAiScreen(
+                                                        aiViewModel = aiViewModel,
+                                                        settingsState = settingsState,
+                                                        onRecordAiUsage = { viewModel.recordAiUsage() },
+                                                        onBack = { currentTab = MastiTab.HOME }
+                                                    )
                                                 }
                                             }
                                         }

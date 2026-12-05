@@ -425,3 +425,51 @@ test("Friend requests & group/direct chats isolate participants", async () => {
   await assertFails(charlieDb.collection("chats").doc("chat_ab").get());
   await assertFails(charlieDb.collection("chats").doc("chat_ab").collection("messages").get());
 });
+
+test("Instagram Reels enforce public read for published and admin-only creation", async () => {
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const bobDb = testEnv.authenticatedContext(BOB_UID).firestore();
+  const now = new Date(Date.now() - 1000);
+
+  // Alice (non-admin) cannot create an instagram reel
+  await assertFails(
+    aliceDb.collection("instagramReels").doc("reel_1").set({
+      url: "https://www.instagram.com/reel/C_test123/",
+      status: "published",
+      category: "Entertainment",
+      title: "Test Reel",
+      caption: "Awesome Reel",
+      addedBy: ALICE_UID,
+      likesCount: 0,
+      viewsCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Grant Bob admin
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("admins").doc(BOB_UID).set({ grantedBy: "server" });
+  });
+
+  // Bob (admin) can create published reel
+  await assertSucceeds(
+    bobDb.collection("instagramReels").doc("reel_1").set({
+      url: "https://www.instagram.com/reel/C_test123/",
+      status: "published",
+      category: "Entertainment",
+      title: "Test Reel",
+      caption: "Awesome Reel",
+      addedBy: BOB_UID,
+      likesCount: 0,
+      viewsCount: 0,
+      createdAt: now,
+      updatedAt: now,
+    })
+  );
+
+  // Alice can read published reel
+  await assertSucceeds(aliceDb.collection("instagramReels").doc("reel_1").get());
+  await assertSucceeds(aliceDb.collection("instagramReels").where("status", "==", "published").get());
+});
+

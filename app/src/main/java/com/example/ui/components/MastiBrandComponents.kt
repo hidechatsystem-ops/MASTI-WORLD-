@@ -46,11 +46,13 @@ import androidx.compose.material.icons.filled.ChatBubble
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayCircle
+import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -101,6 +103,7 @@ enum class MastiTab(
 ) {
     HOME("home", "Home", Icons.Filled.Home, Icons.Outlined.Home),
     VIDEOS("videos", "Videos", Icons.Filled.PlayCircle, Icons.Outlined.PlayCircle),
+    AI("ai", "AI", Icons.Filled.SmartToy, Icons.Outlined.SmartToy),
     GAMES("games", "Games", Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports),
     CHAT("chat", "Chat", Icons.Filled.ChatBubble, Icons.Outlined.ChatBubbleOutline),
     PROFILE("profile", "Profile", Icons.Filled.Person, Icons.Outlined.Person)

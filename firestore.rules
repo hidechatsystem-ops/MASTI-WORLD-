@@ -278,6 +278,19 @@ service cloud.firestore {
              isValidTimestamp(data.updatedAt);
     }
 
+    function isValidInstagramReel(data) {
+      return data.url is string && data.url.size() >= 10 && data.url.size() <= 400 &&
+             data.status in ['published', 'unpublished'] &&
+             data.category is string && data.category.size() <= 40 &&
+             data.title is string && data.title.size() <= 120 &&
+             data.caption is string && data.caption.size() <= 300 &&
+             data.addedBy is string && isValidId(data.addedBy) &&
+             data.likesCount is int && data.likesCount >= 0 &&
+             data.viewsCount is int && data.viewsCount >= 0 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
     // 1. Public Profiles (zero PII; private profiles visible only to owner or admin)
     match /public_profiles/{userId} {
       allow get: if isSignedIn() && isValidId(userId) &&
@@ -836,6 +849,13 @@ service cloud.firestore {
       allow list: if isSignedIn() && resource.data.enabled is bool;
       allow create, update, delete: if isAdmin() && isValidId(configId) &&
                                        (request.method == 'delete' || isValidAppFeatureConfig(incoming()));
+    }
+
+    // 14. Instagram Reels Feed (public read for published; admin-only write/delete)
+    match /instagramReels/{reelId} {
+      allow get, list: if isSignedIn() && (resource.data.status == 'published' || isAdmin());
+      allow create, update: if isAdmin() && isValidId(reelId) && isValidInstagramReel(incoming());
+      allow delete: if isAdmin() && isValidId(reelId);
     }
   }
 }

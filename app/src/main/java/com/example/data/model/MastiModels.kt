@@ -321,3 +321,20 @@ data class AppNotificationItem(
     val body: String,
     val timeAgo: String
 )
+
+@Keep
+@IgnoreExtraProperties
+data class InstagramReel(
+    @DocumentId val id: String = "",
+    val url: String = "",
+    val status: String = "published",
+    val category: String = "Entertainment",
+    val title: String = "",
+    val caption: String = "",
+    val addedBy: String = "",
+    val likesCount: Long = 0L,
+    val viewsCount: Long = 0L,
+    @ServerTimestamp val createdAt: Timestamp? = null,
+    @ServerTimestamp val updatedAt: Timestamp? = null
+)
+
